@@ -1,0 +1,133 @@
+//
+//  SpreadsheetView+UIScrollView.swift
+//  SpreadsheetView
+//
+//  Created by Kishikawa Katsumi on 5/1/17.
+//  Copyright © 2017 Kishikawa Katsumi. All rights reserved.
+//
+
+import UIKit
+
+extension SpreadsheetView {
+    public var contentOffset: CGPoint {
+        get {
+            return tableView.contentOffset
+        }
+        set {
+            tableView.contentOffset = newValue
+        }
+    }
+
+    @available(iOS, deprecated: 13.0, message: "Use verticalScrollIndicatorInsets and horizontalScrollIndicatorInsets")
+    public var scrollIndicatorInsets: UIEdgeInsets {
+        get {
+            if #available(iOS 13.0, *) {
+                return UIEdgeInsets(
+                    top: overlayView.verticalScrollIndicatorInsets.top,
+                    left: overlayView.horizontalScrollIndicatorInsets.left,
+                    bottom: overlayView.verticalScrollIndicatorInsets.bottom,
+                    right: overlayView.horizontalScrollIndicatorInsets.right
+                )
+            } else {
+                return overlayView.scrollIndicatorInsets
+            }
+        }
+        set {
+            if #available(iOS 13.0, *) {
+                overlayView.verticalScrollIndicatorInsets = UIEdgeInsets(
+                    top: newValue.top,
+                    left: 0,
+                    bottom: newValue.bottom,
+                    right: 0
+                )
+                overlayView.horizontalScrollIndicatorInsets = UIEdgeInsets(
+                    top: 0,
+                    left: newValue.left,
+                    bottom: 0,
+                    right: newValue.right
+                )
+            } else {
+                overlayView.scrollIndicatorInsets = newValue
+            }
+        }
+    }
+    
+    @available(iOS 13.0, *)
+    public var verticalScrollIndicatorInsets: UIEdgeInsets {
+        get {
+            return overlayView.verticalScrollIndicatorInsets
+        }
+        set {
+            overlayView.verticalScrollIndicatorInsets = newValue
+        }
+    }
+    
+    @available(iOS 13.0, *)
+    public var horizontalScrollIndicatorInsets: UIEdgeInsets {
+        get {
+            return overlayView.horizontalScrollIndicatorInsets
+        }
+        set {
+            overlayView.horizontalScrollIndicatorInsets = newValue
+        }
+    }
+
+    public var contentSize: CGSize {
+        get {
+            return overlayView.contentSize
+        }
+    }
+
+    public var contentInset: UIEdgeInsets {
+        get {
+            return rootView.contentInset
+        }
+        set {
+            rootView.contentInset = newValue
+            overlayView.contentInset = newValue
+        }
+    }
+
+    @available(iOS 11.0, *)
+    public var adjustedContentInset: UIEdgeInsets {
+        get {
+            return rootView.adjustedContentInset
+        }
+    }
+
+    public func flashScrollIndicators() {
+        overlayView.flashScrollIndicators()
+    }
+
+    public func setContentOffset(_ contentOffset: CGPoint, animated: Bool) {
+        tableView.setContentOffset(contentOffset, animated: animated)
+    }
+
+    public func scrollRectToVisible(_ rect: CGRect, animated: Bool) {
+        tableView.scrollRectToVisible(rect, animated: animated)
+    }
+
+    func _notifyDidScroll() {
+        resetScrollViewFrame()
+    }
+    
+    public override func isKind(of aClass: AnyClass) -> Bool {
+        if #available(iOS 11.0, *) {
+            return super.isKind(of: aClass)
+        } else {
+            return rootView.isKind(of: aClass)
+        }
+    }
+
+    public override func forwardingTarget(for aSelector: Selector!) -> Any? {
+        if #available(iOS 11.0, *) {
+            return super.forwardingTarget(for: aSelector)
+        } else {
+            if overlayView.responds(to: aSelector) {
+                return overlayView
+            } else {
+                return super.forwardingTarget(for: aSelector)
+            }
+        }
+    }
+}
